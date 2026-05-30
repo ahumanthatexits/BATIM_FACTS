@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Bendy and the Ink Machine Facts</title>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        overflow: hidden;
+        height: 100vh;
+        background: black;
+      }
+
+      /* Background */
+
+      .background {
+        position: fixed;
+        inset: 0;
+
+        background-image: url("splashscreen.png");
+
+        background-size: contain;
+        background-position: center;
+        background-repeat: no-repeat;
+
+        animation: zoom 25s ease-in-out infinite alternate;
+      }
+
+      @keyframes zoom {
+        from {
+          transform: scale(1);
+        }
+
+        to {
+          transform: scale(1.02);
+        }
+      }
+
+      /* Dark fill behind image */
+
+      .backfill {
+        position: fixed;
+        inset: 0;
+
+        background: #0a0603;
+
+        z-index: -1;
+      }
+
+      /* Light Flicker */
+
+      .light {
+        position: fixed;
+        inset: 0;
+
+        background: radial-gradient(
+          ellipse at center,
+          rgba(255, 210, 120, 0.15),
+          transparent 70%
+        );
+
+        animation: flicker 0.25s infinite;
+
+        pointer-events: none;
+      }
+
+      @keyframes flicker {
+        0% {
+          opacity: 0.95;
+        }
+        20% {
+          opacity: 0.8;
+        }
+        50% {
+          opacity: 1;
+        }
+        70% {
+          opacity: 0.75;
+        }
+        100% {
+          opacity: 1;
+        }
+      }
+
+      /* Fog */
+
+      .fog {
+        position: fixed;
+        inset: 0;
+
+        background: radial-gradient(
+          circle,
+          rgba(255, 255, 255, 0.03),
+          transparent 70%
+        );
+
+        animation: fogMove 18s ease-in-out infinite alternate;
+
+        pointer-events: none;
+      }
+
+      @keyframes fogMove {
+        from {
+          transform: translateX(-40px);
+        }
+
+        to {
+          transform: translateX(40px);
+        }
+      }
+
+      /* Dust */
+
+      .particle {
+        position: fixed;
+
+        width: 3px;
+        height: 3px;
+
+        background: #e7c97d;
+
+        border-radius: 50%;
+
+        opacity: 0.35;
+
+        pointer-events: none;
+      }
+
+      @keyframes float {
+        from {
+          transform: translateY(120vh);
+        }
+
+        to {
+          transform: translateY(-20vh);
+        }
+      }
+
+      /* Realistic Side Ink */
+
+      .sideInk {
+        position: fixed;
+
+        top: -300px;
+
+        background: linear-gradient(to bottom, #000, #050505);
+
+        border-radius: 0 0 40px 40px;
+
+        opacity: 0.9;
+
+        filter: blur(1px);
+
+        pointer-events: none;
+      }
+
+      @keyframes sideDrip {
+        from {
+          transform: translateY(-250px);
+        }
+
+        to {
+          transform: translateY(120vh);
+        }
+      }
+
+      /* Vignette */
+
+      .vignette {
+        position: fixed;
+        inset: 0;
+
+        background: radial-gradient(
+          circle,
+          transparent 45%,
+          rgba(0, 0, 0, 0.65)
+        );
+
+        pointer-events: none;
+      }
+
+      /* Start Text */
+
+      .startText {
+        position: fixed;
+
+        bottom: 20px;
+
+        left: 50%;
+
+        transform: translateX(-50%);
+
+        color: #e7c97d;
+
+        font-size: 1.2rem;
+
+        font-family: Arial, sans-serif;
+
+        text-shadow:
+          0 0 15px black,
+          0 0 25px black;
+
+        z-index: 100;
+      }
+      /* Fact Box */
+
+      #factBox {
+        position: fixed;
+
+        left: 50%;
+        bottom: 80px;
+
+        transform: translateX(-50%);
+
+        width: min(850px, 90vw);
+
+        padding: 15px 25px;
+
+        background: rgba(0, 0, 0, 0.78);
+
+        border: 2px solid #e7c97d;
+
+        border-radius: 10px;
+
+        color: #e7c97d;
+
+        text-align: center;
+
+        font-family: Arial, sans-serif;
+
+        font-size: 1.1rem;
+
+        line-height: 1.5;
+
+        text-shadow: 0 0 10px black;
+
+        opacity: 0;
+
+        transition: opacity 0.5s;
+
+        pointer-events: none;
+
+        z-index: 1000;
+      }
+
+      /* Counter */
+
+      #factCounter {
+        position: fixed;
+
+        top: 20px;
+        right: 20px;
+
+        color: #e7c97d;
+
+        font-family: Arial, sans-serif;
+
+        font-size: 1rem;
+
+        text-shadow: 0 0 10px black;
+
+        z-index: 1000;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="backfill"></div>
+
+    <div class="background"></div>
+
+    <div class="fog"></div>
+
+    <div class="light"></div>
+
+    <div class="vignette"></div>
+
+    <div class="startText">Click anywhere to start the music</div>
+
+    <div id="factBox"></div>
+
+    <
+    <div id="factCounter">Facts Remaining: 20</div>
+    <audio id="music" loop>
+      <source src="music.mp3" type="audio/mpeg" />
+    </audio>
+
+    <script>
+      /* FACTS */
+
+      const facts = [
+        "Development of Bendy and the Ink Machine began in 2017.",
+        "The game was released chapter by chapter.",
+        "The visual style was inspired by animation from the 1920s and 1930s.",
+        "Bendy first appeared as a cartoon mascot within the game's story.",
+        "The game combines horror and puzzle-solving elements.",
+        "The game's environments are based on old animation studios.",
+        "Ink is a major theme throughout the series.",
+        "The soundtrack helps create the eerie atmosphere.",
+        "The game became especially popular through YouTube creators.",
+        "The sepia color palette was chosen to resemble old cartoons.",
+        "TheMeatly was one of the primary creators behind the game.",
+        "The game began as a small indie project.",
+        "Many hidden easter eggs can be found throughout the chapters.",
+        "The Ink Machine is central to the story's mysteries.",
+        "Boris is one of the most recognizable characters in the series.",
+        "The franchise later expanded into books and merchandise.",
+        "Joey Drew Studios serves as the main setting.",
+        "The game uses a first-person perspective.",
+        "The story is revealed gradually through exploration.",
+        "The game later received a sequel called Bendy and the Dark Revival.",
+      ];
+
+      let unusedFacts = [...facts];
+      let factsSeen = 0;
+
+      const factBox = document.getElementById("factBox");
+
+      function showRandomFact() {
+        if (unusedFacts.length === 0) {
+          unusedFacts = [...facts];
+        }
+
+        const randomIndex = Math.floor(Math.random() * unusedFacts.length);
+
+        const fact = unusedFacts.splice(randomIndex, 1)[0];
+
+        document.getElementById("factCounter").textContent =
+          `Facts Remaining: ${unusedFacts.length}`;
+
+        factBox.textContent = "";
+
+        let i = 0;
+
+        factBox.style.opacity = "1";
+
+        clearInterval(window.currentTyper);
+
+        window.currentTyper = setInterval(() => {
+          factBox.textContent += fact[i];
+
+          i++;
+
+          if (i >= fact.length) {
+            clearInterval(window.currentTyper);
+          }
+        }, 20);
+
+        clearTimeout(window.factTimeout);
+
+        window.factTimeout = setTimeout(() => {
+          factBox.style.opacity = "0";
+        }, 7000);
+      }
+      /* Dust */
+
+      for (let i = 0; i < 140; i++) {
+        const p = document.createElement("div");
+
+        p.className = "particle";
+
+        p.style.left = Math.random() * 100 + "vw";
+
+        p.style.animation = `float ${12 + Math.random() * 20}s linear infinite`;
+
+        p.style.animationDelay = `${-Math.random() * 20}s`;
+
+        document.body.appendChild(p);
+      }
+
+      /* Realistic Side Ink */
+
+      for (let i = 0; i < 14; i++) {
+        const drip = document.createElement("div");
+
+        drip.className = "sideInk";
+
+        const leftSide = Math.random() < 0.5;
+
+        if (leftSide) {
+          drip.style.left = Math.random() * 120 + "px";
+        } else {
+          drip.style.right = Math.random() * 120 + "px";
+        }
+
+        drip.style.width = 20 + Math.random() * 35 + "px";
+
+        drip.style.height = 250 + Math.random() * 500 + "px";
+
+        drip.style.animation = `sideDrip ${18 + Math.random() * 20}s linear infinite`;
+
+        drip.style.animationDelay = `${-Math.random() * 20}s`;
+
+        document.body.appendChild(drip);
+      }
+
+      /* Random Ink Blobs */
+
+      setInterval(() => {
+        const blob = document.createElement("div");
+
+        blob.style.position = "fixed";
+
+        blob.style.width = 40 + Math.random() * 60 + "px";
+
+        blob.style.height = 40 + Math.random() * 60 + "px";
+
+        blob.style.background = "black";
+
+        blob.style.borderRadius = "50%";
+
+        blob.style.opacity = ".3";
+
+        blob.style.left = Math.random() * 100 + "vw";
+
+        blob.style.top = Math.random() * 100 + "vh";
+
+        blob.style.filter = "blur(8px)";
+
+        blob.style.pointerEvents = "none";
+
+        document.body.appendChild(blob);
+
+        setTimeout(() => {
+          blob.remove();
+        }, 2500);
+      }, 5000);
+
+      /* Music */
+
+      let musicStarted = false;
+
+      function startMusic() {
+        if (!musicStarted) {
+          musicStarted = true;
+
+          document.getElementById("music").play();
+
+          document.querySelector(".startText").style.display = "none";
+        }
+      }
+
+      document.addEventListener("click", () => {
+        startMusic();
+
+        showRandomFact();
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.code === "Space") {
+          event.preventDefault();
+
+          startMusic();
+
+          showRandomFact();
+        }
+      });
+    </script>
+  </body>
+</html>
